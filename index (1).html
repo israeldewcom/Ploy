@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutout – Remove image backgrounds in seconds</title>
+<meta name="description" content="Remove backgrounds from any photo, free, private, right in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+:root{
+  --pearl:#F5F4FA; --ink:#17143A; --muted:#6B6890; --violet:#6C4DFF; --peach:#FF8A6B; --mint:#18B887; --line:#E4E1F3;
+  --bs-body-font-family:'Inter',system-ui,sans-serif; --bs-body-color:var(--ink); --bs-body-bg:var(--pearl);
+}
+html{scroll-behavior:smooth}
+body{background:var(--pearl);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.aurora::before,.aurora::after{content:"";position:absolute;border-radius:50%;filter:blur(90px);opacity:.45}
+.aurora::before{width:520px;height:520px;background:#B9A8FF;top:-160px;left:-120px}
+.aurora::after{width:460px;height:460px;background:#FFC7B3;top:120px;right:-140px}
+.navbar{padding:1.1rem 0}
+.brand{font-weight:800;font-size:1.45rem;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:.55rem}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--violet),var(--peach));display:grid;place-items:center}
+.logo i{width:12px;height:12px;border-radius:50%;background:#fff;display:block}
+.nav-link{color:var(--muted)!important;font-weight:500}
+.nav-link:hover{color:var(--ink)!important}
+.btn{border-radius:999px;font-weight:600;padding:.7rem 1.4rem;transition:transform .15s,box-shadow .15s}
+.btn-ink{background:var(--ink);color:#fff;border:0}
+.btn-ink:hover{background:#2a2660;color:#fff;transform:translateY(-1px)}
+.btn-violet{background:linear-gradient(135deg,var(--violet),#8E6BFF);color:#fff;border:0;box-shadow:0 10px 28px -10px rgba(108,77,255,.7)}
+.btn-violet:hover{color:#fff;transform:translateY(-1px);box-shadow:0 14px 32px -10px rgba(108,77,255,.8)}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--violet);color:var(--violet)}
+.btn:focus-visible,.swatch:focus-visible,.drop:focus-visible{outline:3px solid rgba(108,77,255,.45);outline-offset:2px}
+.hero{padding:3.5rem 0 1.5rem;text-align:center}
+.hero h1{font-size:clamp(2.6rem,7vw,5.2rem);font-weight:800;line-height:1;margin-bottom:1.2rem}
+.hero p.lead{color:var(--muted);max-width:560px;margin:0 auto 2.2rem;font-size:1.15rem}
+.stage{background:rgba(255,255,255,.75);backdrop-filter:blur(18px);border:1px solid #fff;border-radius:32px;box-shadow:0 40px 80px -40px rgba(54,38,140,.35),0 2px 0 #fff inset;padding:1rem;max-width:860px;margin:0 auto}
+.drop{border:2px dashed #CFC9F0;border-radius:24px;padding:4.2rem 1.5rem;cursor:pointer;transition:.2s;background:linear-gradient(180deg,#fff,#FAF9FF)}
+.drop:hover,.drop.over{border-color:var(--violet);background:#F4F1FF;transform:scale(1.005)}
+.drop .ico{width:68px;height:68px;border-radius:20px;margin:0 auto 1.2rem;background:linear-gradient(135deg,var(--violet),var(--peach));display:grid;place-items:center;color:#fff;box-shadow:0 14px 30px -10px rgba(108,77,255,.6)}
+.drop h3{font-size:1.5rem;font-weight:700}
+.drop small{color:var(--muted)}
+.hidden{display:none!important}
+.checker{background-color:#fff;background-image:linear-gradient(45deg,#E9E7F5 25%,transparent 25%,transparent 75%,#E9E7F5 75%),linear-gradient(45deg,#E9E7F5 25%,transparent 25%,transparent 75%,#E9E7F5 75%);background-size:20px 20px;background-position:0 0,10px 10px}
+.compare{position:relative;border-radius:22px;overflow:hidden;max-width:100%;margin:0 auto;user-select:none;touch-action:none;line-height:0}
+.compare img{display:block;width:100%;max-height:520px;object-fit:contain;margin:0 auto}
+.layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.layer.after{clip-path:inset(0 0 0 50%)}
+.layer img{width:100%;height:100%;object-fit:contain}
+.handle{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;box-shadow:0 0 14px rgba(0,0,0,.25);cursor:ew-resize}
+.handle::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--violet);font-size:1.1rem;box-shadow:0 8px 20px rgba(0,0,0,.25);line-height:1}
+.tag{position:absolute;top:12px;padding:.25rem .7rem;border-radius:999px;background:rgba(23,20,58,.75);color:#fff;font-size:.78rem;line-height:1.4}
+.progress-wrap{padding:4.5rem 1.5rem}
+.progress{height:8px;border-radius:99px;background:#ECE9FA;max-width:340px;margin:1.2rem auto 0}
+.progress-bar{background:linear-gradient(90deg,var(--violet),var(--peach));transition:width .3s}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.swatch.active{box-shadow:0 0 0 2px var(--violet)}
+.tools{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;padding:1rem .5rem .4rem}
+.trust{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 1.8rem;margin-top:1.6rem;color:var(--muted);font-size:.93rem}
+.trust span::before{content:"✓";color:var(--mint);font-weight:700;margin-right:.4rem}
+section.block{padding:5.5rem 0}
+section.block h2{font-size:clamp(2rem,4.5vw,3rem);font-weight:800;text-align:center;margin-bottom:.8rem}
+.sub{color:var(--muted);text-align:center;max-width:540px;margin:0 auto 3rem}
+.use{background:#fff;border:1px solid var(--line);border-radius:24px;padding:1.8rem;height:100%}
+.use h3{font-size:1.25rem;font-weight:700}
+.use p{color:var(--muted);margin:0}
+.price{background:#fff;border:1px solid var(--line);border-radius:28px;padding:2.2rem;height:100%}
+.price.pro{background:var(--ink);color:#fff;border:0;box-shadow:0 40px 70px -35px rgba(23,20,58,.8)}
+.price .amt{font-family:'Bricolage Grotesque';font-size:3.2rem;font-weight:800;letter-spacing:-.04em}
+.price ul{list-style:none;padding:0;margin:1.4rem 0 2rem}
+.price li{padding:.4rem 0;color:var(--muted)}
+.price.pro li{color:#CFCBF5}
+.price li::before{content:"✓";color:var(--mint);margin-right:.6rem;font-weight:700}
+.accordion{--bs-accordion-bg:transparent;--bs-accordion-border-color:var(--line);--bs-accordion-btn-focus-box-shadow:none;--bs-accordion-active-bg:transparent;--bs-accordion-active-color:var(--ink);max-width:720px;margin:0 auto}
+.accordion-button{font-weight:600;background:transparent}
+footer{padding:3rem 0;color:var(--muted);text-align:center;font-size:.92rem;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="aurora"></div>
+
+<nav class="navbar">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a href="#" class="brand"><span class="logo"><i></i></span>Cutout</a>
+    <div class="d-none d-md-flex gap-4">
+      <a class="nav-link" href="#uses">Use cases</a><a class="nav-link" href="#pricing">Pricing</a><a class="nav-link" href="#faq">FAQ</a>
+    </div>
+    <a href="#pricing" class="btn btn-ink btn-sm">Go Pro</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <h1>Remove any background.<br>Keep every hair.</h1>
+    <p class="lead">Drop in a photo and get a clean cutout in seconds. It runs on your device, so your images never leave it.</p>
+
+    <div class="stage" id="app">
+      <!-- Upload -->
+      <div id="upload" class="drop" tabindex="0" role="button" aria-label="Upload an image">
+        <div class="ico"><svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+        <h3>Drop an image here</h3>
+        <p class="mb-3"><small>or paste from clipboard. JPG, PNG or WebP up to 15 MB</small></p>
+        <span class="btn btn-violet">Choose image</span>
+        <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+      </div>
+
+      <!-- Processing -->
+      <div id="loading" class="progress-wrap hidden">
+        <h3 class="h4 fw-bold" id="loadText">Loading the AI model…</h3>
+        <small class="text-secondary">The first image takes longer while the model downloads once.</small>
+        <div class="progress"><div class="progress-bar" id="bar" style="width:5%"></div></div>
+      </div>
+
+      <!-- Result -->
+      <div id="result" class="hidden">
+        <div class="compare checker" id="compare">
+          <div class="layer"><img id="imgBefore" alt="Original image"></div>
+          <div class="layer after" id="afterLayer"><img id="imgAfter" alt="Image with background removed"></div>
+          <span class="tag" style="left:12px">Original</span><span class="tag" style="right:12px">Cutout</span>
+          <div class="handle" id="handle"></div>
+        </div>
+        <div class="tools">
+          <div class="d-flex align-items-center gap-2" role="group" aria-label="Background colour">
+            <span class="text-secondary small me-1">Background</span>
+            <button class="swatch checker active" data-bg="transparent" aria-label="Transparent"></button>
+            <button class="swatch" style="background:#fff" data-bg="#ffffff" aria-label="White"></button>
+            <button class="swatch" style="background:#17143A" data-bg="#17143A" aria-label="Ink"></button>
+            <button class="swatch" style="background:#6C4DFF" data-bg="#6C4DFF" aria-label="Violet"></button>
+            <button class="swatch" style="background:#FF8A6B" data-bg="#FF8A6B" aria-label="Peach"></button>
+            <input type="color" id="custom" value="#18B887" class="swatch" aria-label="Custom colour">
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-ghost" id="again">New image</button>
+            <button class="btn btn-ghost" data-bs-toggle="modal" data-bs-target="#proModal">Download HD</button>
+            <button class="btn btn-violet" id="download">Download PNG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="trust"><span>Free to use</span><span>No signup</span><span>Private, processed on your device</span></div>
+  </div>
+</header>
+
+<section class="block" id="uses">
+  <div class="container">
+    <h2>Made for what you sell and share</h2>
+    <p class="sub">Clean edges on people, products and pets, ready for any background.</p>
+    <div class="row g-4">
+      <div class="col-md-4"><div class="use"><h3>Product photos</h3><p>Give shop listings a clean white or coloured backdrop that matches your brand.</p></div></div>
+      <div class="col-md-4"><div class="use"><h3>Profile pictures</h3><p>Swap a messy room for a solid colour that looks sharp on any profile.</p></div></div>
+      <div class="col-md-4"><div class="use"><h3>Thumbnails and designs</h3><p>Export a transparent PNG and drop it straight into your design tool.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="pricing" style="padding-top:1rem">
+  <div class="container">
+    <h2>Simple pricing</h2>
+    <p class="sub">Start free. Upgrade when you need full resolution or batches.</p>
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-5"><div class="price">
+        <h3 class="h5 fw-bold">Free</h3><div class="amt">$0</div>
+        <ul><li>Unlimited cutouts</li><li>Downloads up to 1080 px</li><li>Colour backgrounds</li></ul>
+        <a href="#" class="btn btn-ghost w-100">Start removing</a>
+      </div></div>
+      <div class="col-md-5"><div class="price pro">
+        <h3 class="h5 fw-bold">Pro</h3><div class="amt">$9<span class="fs-6 fw-normal text-white-50"> / month</span></div>
+        <ul><li>Full-resolution downloads</li><li>Batch up to 50 images</li><li>Priority support</li></ul>
+        <button class="btn btn-violet w-100" data-bs-toggle="modal" data-bs-target="#proModal">Get Pro</button>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="faq" style="padding-top:1rem">
+  <div class="container">
+    <h2>Questions</h2><p class="sub">Quick answers before you try it.</p>
+    <div class="accordion accordion-flush" id="acc">
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q1">Are my photos uploaded anywhere?</button></h3><div id="q1" class="accordion-collapse collapse" data-bs-parent="#acc"><div class="accordion-body text-secondary">No. The AI model runs inside your browser, so your image stays on your device.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q2">Why is the first cutout slower?</button></h3><div id="q2" class="accordion-collapse collapse" data-bs-parent="#acc"><div class="accordion-body text-secondary">The model downloads once and is cached. Later images process much faster.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q3">Which files work best?</button></h3><div id="q3" class="accordion-collapse collapse" data-bs-parent="#acc"><div class="accordion-body text-secondary">Sharp photos with a clear subject. JPG, PNG and WebP are supported.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="container">© 2026 Cutout. Background removal that stays private.</div></footer>
+
+<!-- Pro modal -->
+<div class="modal fade" id="proModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content" style="border-radius:24px;border:0">
+    <div class="modal-body p-4 text-center">
+      <h3 class="fw-bold">Unlock full resolution</h3>
+      <p class="text-secondary">Pro gives you original-size downloads and batch processing for $9 a month.</p>
+      <!-- Replace the href with your Stripe Payment Link -->
+      <a href="#" class="btn btn-violet w-100 mb-2" id="payLink">Continue to checkout</a>
+      <button class="btn btn-link text-secondary" data-bs-dismiss="modal">Not now</button>
+    </div>
+  </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id);
+const FREE_MAX = 1080;
+let removeBackground, cutoutBlob, cutoutImg, bg = 'transparent';
+
+const show = name => ['upload','loading','result'].forEach(n => $(n).classList.toggle('hidden', n !== name));
+
+async function loadLib(){
+  if(removeBackground) return;
+  const m = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
+  removeBackground = m.removeBackground || m.default;
+}
+
+async function handle(file){
+  if(!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) return alert('Choose a JPG, PNG or WebP image.');
+  if(file.size > 15*1024*1024) return alert('This image is over 15 MB. Choose a smaller one.');
+  show('loading'); $('bar').style.width = '5%'; $('loadText').textContent = 'Loading the AI model…';
+  try{
+    await loadLib();
+    $('imgBefore').src = URL.createObjectURL(file);
+    cutoutBlob = await removeBackground(file, {
+      progress: (key, cur, total) => {
+        $('loadText').textContent = key.includes('fetch') ? 'Downloading the AI model…' : 'Removing the background…';
+        $('bar').style.width = Math.max(8, Math.round(cur/total*100)) + '%';
+      }
+    });
+    cutoutImg = await createImageBitmap(cutoutBlob);
+    $('imgAfter').src = URL.createObjectURL(cutoutBlob);
+    setBg('transparent'); setSplit(50); show('result');
+  }catch(e){
+    console.error(e); show('upload');
+    alert('Could not process this image. Open the page through a web server (not file://) and check your connection, then try again.');
+  }
+}
+
+/* Upload interactions */
+const drop = $('upload');
+drop.onclick = () => $('file').click();
+drop.onkeydown = e => (e.key==='Enter'||e.key===' ') && (e.preventDefault(), $('file').click());
+$('file').onchange = e => handle(e.target.files[0]);
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => {e.preventDefault(); drop.classList.add('over')}));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => {e.preventDefault(); drop.classList.remove('over')}));
+drop.addEventListener('drop', e => handle(e.dataTransfer.files[0]));
+addEventListener('paste', e => { const f=[...e.clipboardData.files][0]; if(f) handle(f); });
+$('again').onclick = () => { $('file').value=''; show('upload'); };
+
+/* Before/after slider */
+const cmp = $('compare');
+function setSplit(p){ p=Math.min(100,Math.max(0,p)); $('afterLayer').style.clipPath=`inset(0 0 0 ${p}%)`; $('handle').style.left=p+'%'; }
+let drag=false;
+const move = e => { if(!drag) return; const r=cmp.getBoundingClientRect(); setSplit((e.clientX-r.left)/r.width*100); };
+cmp.addEventListener('pointerdown', e => { drag=true; cmp.setPointerCapture(e.pointerId); move(e); });
+cmp.addEventListener('pointermove', move);
+cmp.addEventListener('pointerup', () => drag=false);
+
+/* Backgrounds */
+function setBg(c){
+  bg = c;
+  document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.bg === c));
+  const layers = document.querySelectorAll('.layer');
+  cmp.classList.toggle('checker', c==='transparent');
+  cmp.style.backgroundColor = c==='transparent' ? '' : c;
+}
+document.querySelectorAll('button.swatch').forEach(b => b.onclick = () => setBg(b.dataset.bg));
+$('custom').oninput = e => setBg(e.target.value);
+
+/* Download (free tier capped at 1080px) */
+$('download').onclick = () => {
+  let w = cutoutImg.width, h = cutoutImg.height;
+  const s = Math.min(1, FREE_MAX / Math.max(w,h)); w = Math.round(w*s); h = Math.round(h*s);
+  const c = document.createElement('canvas'); c.width=w; c.height=h;
+  const x = c.getContext('2d');
+  if(bg !== 'transparent'){ x.fillStyle = bg; x.fillRect(0,0,w,h); }
+  x.drawImage(cutoutImg,0,0,w,h);
+  c.toBlob(b => { const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='cutout.png'; a.click(); }, 'image/png');
+};
+</script>
+</body>
+</html>
