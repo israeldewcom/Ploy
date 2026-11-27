@@ -218,25 +218,39 @@ async function loadLib(){
   removeBackground = m.removeBackground || m.default;
 }
 
+async function shrink(file, max=1280){
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max/Math.max(bmp.width,bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return new Promise(r => c.toBlob(r,'image/png'));
+}
+
 async function handle(file){
   if(!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) return alert('Choose a JPG, PNG or WebP image.');
   if(file.size > 15*1024*1024) return alert('This image is over 15 MB. Choose a smaller one.');
-  show('loading'); $('bar').style.width = '5%'; $('loadText').textContent = 'Loading the AI model…';
+  show('loading'); $('bar').style.width = '5%'; $('loadText').textContent = 'Preparing your image…';
   try{
     await loadLib();
-    $('imgBefore').src = URL.createObjectURL(file);
-    cutoutBlob = await removeBackground(file, {
+    const small = await shrink(file);
+    $('imgBefore').src = URL.createObjectURL(small);
+    const opts = {
+      model: 'isnet_quint8',
+      device: 'cpu',
       progress: (key, cur, total) => {
-        $('loadText').textContent = key.includes('fetch') ? 'Downloading the AI model…' : 'Removing the background…';
+        $('loadText').textContent = key.includes('fetch') ? 'Downloading the AI model (one time)…' : 'Removing the background…';
         $('bar').style.width = Math.max(8, Math.round(cur/total*100)) + '%';
       }
-    });
+    };
+    try{ cutoutBlob = await removeBackground(small, opts); }
+    catch(e1){ console.warn('Retrying', e1); $('loadText').textContent = 'Retrying…'; cutoutBlob = await removeBackground(small, opts); }
     cutoutImg = await createImageBitmap(cutoutBlob);
     $('imgAfter').src = URL.createObjectURL(cutoutBlob);
     setBg('transparent'); setSplit(50); show('result');
   }catch(e){
     console.error(e); show('upload');
-    alert('Could not process this image. Open the page through a web server (not file://) and check your connection, then try again.');
+    alert('Could not finish: ' + (e && e.message ? e.message : 'unknown error') + '\n\nThis usually means the model download was interrupted. Check your connection and try again.');
   }
 }
 
